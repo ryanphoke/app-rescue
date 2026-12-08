@@ -1,0 +1,36 @@
+# Local development: `docker compose up`, then open http://localhost:8000
+# The defaults below are local-only dev values. Override them in a .env file if you like.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: inventory
+      POSTGRES_USER: inventory
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-inventory}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inventory -d inventory"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: development
+      SECRET_KEY: ${SECRET_KEY:-local-dev-secret}
+      API_KEY: ${API_KEY:-local-dev-api-key}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DB_HOST: db
+      DB_NAME: inventory
+      DB_USER: inventory
+      DB_PASSWORD: ${DB_PASSWORD:-inventory}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
