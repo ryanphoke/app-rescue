@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #1f2933; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #e4e7eb; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    form.add { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: .5rem; align-items: end; }
+    label { display: flex; flex-direction: column; font-size: .85rem; gap: .25rem; }
+    .error { color: #b42318; font-size: .8rem; }
+  </style>
+</head>
+<body>
+  <h1>Inventory</h1>
+  <form method="get" action="/">
+    <input name="q" value="{{ q }}" placeholder="Search by name" aria-label="Search by name">
+    <button>Search</button>
+  </form>
+
+  <table>
+    <thead><tr><th>SKU</th><th>Name</th><th>Qty</th><th>Price</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+      <tr><td>{{ item.sku }}</td><td>{{ item.name }}</td><td class="num">{{ item.quantity }}</td><td class="num">{{ "%.2f"|format(item.price) }}</td></tr>
+    {% else %}
+      <tr><td colspan="4">No items{% if q %} matching "{{ q }}"{% endif %}.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Add item</h2>
+  <form class="add" method="post" action="/items">
+    {% for field, label in [("name", "Name"), ("sku", "SKU"), ("quantity", "Quantity"), ("price", "Price")] %}
+    <label>{{ label }}
+      <input name="{{ field }}" value="{{ form.get(field, '') }}" required>
+      {% if errors.get(field) %}<span class="error">{{ errors[field] }}</span>{% endif %}
+    </label>
+    {% endfor %}
+    <button>Add</button>
+  </form>
+</body>
+</html>
