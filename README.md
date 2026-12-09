@@ -8,6 +8,8 @@ A before/after case study of a small Flask inventory app. I inherited it "half w
 | **After** | [`main`](../../tree/main) | Containerized, tested, deployed by CI/CD to ECS Fargate + RDS with Terraform, structured logs and alarms |
 | **Diff** | [`before...main`](../../compare/before...main) | Every change, one commit per fix |
 
+> **Status:** the AWS environment ran from December 9, 2026 and has since been torn down to avoid idle costs. The screenshots below show it live. Everything needed to recreate it is in this repo: `scripts/bootstrap.sh` rebuilds the stack in about 15 minutes, and the Deploy workflow (currently disabled) takes over from there.
+
 ## Before → after
 
 | | Before | After |
