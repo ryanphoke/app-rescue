@@ -58,8 +58,4 @@ def load_settings(env: Mapping[str, str] | None = None) -> dict:
 def validate(settings: Mapping) -> None:
     missing = [key for key in REQUIRED_SETTINGS if not settings.get(key)]
     if missing:
-        raise ConfigError(
-            "Missing required configuration: "
-            + ", ".join(missing)
-            + ". See .env.example."
-        )
+        raise ConfigError("Missing required configuration: " + ", ".join(missing) + ". See .env.example.")

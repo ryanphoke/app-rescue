@@ -40,6 +40,7 @@ def _create(values: dict) -> Item:
 
 # ---------------------------------------------------------------- UI
 
+
 @ui.get("/")
 def index():
     q = request.args.get("q", "").strip()
@@ -59,6 +60,7 @@ def add_item():
 
 
 # ---------------------------------------------------------------- API
+
 
 def _require_api_key():
     supplied = request.headers.get("X-API-Key", "")
@@ -115,6 +117,7 @@ def delete_item(item_id: int):
 
 
 # ---------------------------------------------------------------- health
+
 
 @health.get("/healthz")
 def healthz():
