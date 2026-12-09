@@ -58,8 +58,8 @@ The full audit, 14 problems ranked by severity with the fix for each, is in **[d
 
 ### AWS infrastructure (Terraform)
 
-![terraform apply complete with outputs](docs/images/09-terraform-apply.png)
-*The whole stack is code.*
+![55 resources managed by Terraform; terraform plan shows no changes](docs/images/09-terraform-apply.png)
+*55 AWS resources, all defined in code. `terraform plan` confirms what's running matches it exactly.*
 
 ![ECS service with 2 running tasks and a completed deployment](docs/images/10-ecs-service.png)
 *ECS Fargate service: 2 tasks, rolling deploys with automatic rollback.*
