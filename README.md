@@ -53,8 +53,8 @@ The full audit, 14 problems ranked by severity with the fix for each, is in **[d
 ![Pull request with all checks passed](docs/images/07-pr-checks.png)
 *Every pull request runs lint, tests, a Docker smoke test and Terraform validation.*
 
-![CI job summary showing test coverage](docs/images/08-coverage-summary.png)
-*Coverage reported on every run; below 90% fails the build.*
+![pytest step in GitHub Actions: 34 passed, 100% coverage, 90% gate reached](docs/images/08-coverage-summary.png)
+*The same suite in CI on every run; coverage below 90% fails the build.*
 
 ### AWS infrastructure (Terraform)
 
