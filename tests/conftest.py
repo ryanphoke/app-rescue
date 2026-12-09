@@ -21,6 +21,7 @@ def app():
     with app.app_context():
         db.session.remove()
         db.drop_all()
+        db.engine.dispose()  # close the SQLite connection (Python 3.14 warns otherwise)
 
 
 @pytest.fixture

@@ -24,6 +24,72 @@ A before/after case study of a small Flask inventory app. I inherited it "half w
 
 The full audit, 14 problems ranked by severity with the fix for each, is in **[docs/PROBLEMS.md](docs/PROBLEMS.md)**.
 
+## Screenshots
+
+### Before: what was inherited
+
+![Database password, Flask secret key and admin key hard-coded in app.py](docs/images/01-before-secrets.png)
+*Production credentials committed in `app.py` on the `before` branch.*
+
+![deploy.sh: scp and nohup over SSH with a shared pem file](docs/images/02-before-deploy-script.png)
+*The old deploy: run `deploy.sh` from a laptop and hope.*
+
+![GitHub compare view of before...main](docs/images/03-compare-before-main.png)
+*The rescue, one commit per fix.*
+
+### Local development
+
+![docker compose up starting app and Postgres](docs/images/04-docker-compose-up.png)
+*Setup is one command: `docker compose up`.*
+
+![pytest output: 34 passed, 100% coverage](docs/images/05-pytest-coverage.png)
+*34 tests, 100% line and branch coverage.*
+
+### CI/CD
+
+![GitHub Actions Deploy run: CI jobs then deploy, all green](docs/images/06-deploy-pipeline.png)
+*Merge to `main` → test → build → push → ECS rolling deploy → smoke test.*
+
+![Pull request with all checks passed](docs/images/07-pr-checks.png)
+*Every pull request runs lint, tests, a Docker smoke test and Terraform validation.*
+
+![pytest step in GitHub Actions: 34 passed, 100% coverage, 90% gate reached](docs/images/08-coverage-summary.png)
+*The same suite in CI on every run; coverage below 90% fails the build.*
+
+### AWS infrastructure (Terraform)
+
+![55 resources managed by Terraform; terraform plan shows no changes](docs/images/09-terraform-apply.png)
+*55 AWS resources, all defined in code. `terraform plan` confirms what's running matches it exactly.*
+
+![ECS service with 2 running tasks and a completed deployment](docs/images/10-ecs-service.png)
+*ECS Fargate service: 2 tasks, rolling deploys with automatic rollback.*
+
+![Target group with healthy targets](docs/images/11-target-health.png)
+*The load balancer checks `/healthz`, which verifies the database connection too.*
+
+![Task definition JSON with secrets as ARNs only](docs/images/12-task-definition-secrets.png)
+*The task definition references secrets by ARN; values are injected at runtime.*
+
+![Secrets Manager secret list](docs/images/13-secrets-manager.png)
+*Generated credentials live in Secrets Manager, not in code or Terraform state.*
+
+![RDS configuration: storage encrypted, automated backups enabled for 7 days, automated snapshot available](docs/images/14-rds-config.png)
+*Encrypted Postgres with automated daily backups and 7-day retention, replacing `backup.sh` and its hard-coded AWS keys.*
+
+### Monitoring
+
+![CloudWatch dashboard](docs/images/15-cloudwatch-dashboard.png)
+*Traffic, errors, latency, capacity and recent error logs in one place.*
+
+![CloudWatch alarms list](docs/images/16-cloudwatch-alarms.png)
+*Eight alarms covering availability, errors, latency and capacity.*
+
+![Alarm notification email](docs/images/17-alarm-email.png)
+*Alerts reach a person by email via SNS.*
+
+![CloudWatch Logs Insights: requests, average and p95 latency per endpoint and status](docs/images/18-logs-insights.png)
+*Every request is a queryable JSON event, so per-endpoint latency, and even bots probing for vulnerabilities, take one query to see.*
+
 ## The story, commit by commit
 
 1. **Restructure, secrets to env, fix SQL injection**: app factory, SQLAlchemy ORM, validation, fail-fast config, JSON logging, `/healthz`. `backup.sh` (static AWS keys) and `deploy.sh` (SSH) are deleted.
