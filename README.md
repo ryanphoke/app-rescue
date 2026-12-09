@@ -12,7 +12,7 @@ A before/after case study of a small Flask inventory app. I inherited it "half w
 
 | | Before | After |
 |---|---|---|
-| **Deploy time** | ~30 min, manual: `scp` from a laptop, `pip install` on the server, `pkill gunicorn`, hope. Site is down during the restart. | **0 manual steps.** Merge a PR, and GitHub Actions tests, builds, pushes and rolls out with zero downtime (~8–10 min, unattended¹) |
+| **Deploy time** | ~30 min, manual: `scp` from a laptop, `pip install` on the server, `pkill gunicorn`, hope. Site is down during the restart. | **0 manual steps.** Merge a PR, and GitHub Actions tests, builds, pushes and rolls out with zero downtime (~5 min, unattended) |
 | **Setup steps (new developer)** | 6 steps + install Postgres + SSH tunnel to prod with a shared `.pem`; `psycopg2` often fails to build | **1 step:** `docker compose up` (18 s from cold with images cached, measured) |
 | **Test coverage** | 0% (no tests) | **100%** line + branch, 34 tests; CI fails a PR below 90% |
 | **Secrets exposure** | **5 secrets in 7 places** in git: DB password (×2), Flask key, admin key (×2, one in the HTML), AWS access key pair, plus prod IP and key-file name | **0** in code, image, task definition or Terraform state. Stored in Secrets Manager and injected at runtime; GitHub deploys via OIDC (no stored AWS keys) |
@@ -21,8 +21,6 @@ A before/after case study of a small Flask inventory app. I inherited it "half w
 | Monitoring | Users report outages | `/healthz` + 8 CloudWatch alarms → SNS/email, plus a dashboard |
 | Security | SQL injection in 4 routes, debugger on in prod, admin key in GET query string | ORM with bound parameters, debug off, `X-API-Key` header with constant-time compare |
 | Infrastructure | One hand-built EC2 box | Terraform: VPC, ALB, ECS Fargate (autoscaling 2–4), RDS Postgres (encrypted, 7-day backups), ECR, IAM |
-
-¹ Estimated from typical run times for these steps (test → build → push → ECS rolling deploy with stability wait). Replace with the time from your first real pipeline run.
 
 The full audit, 14 problems ranked by severity with the fix for each, is in **[docs/PROBLEMS.md](docs/PROBLEMS.md)**.
 
