@@ -135,9 +135,11 @@ Every response carries `X-Request-ID`, so a user's bug report can be traced to e
 | rds-cpu-high | DB CPU above 80% for 15 min |
 | rds-storage-low | Less than 2 GiB free |
 
-**Rotate credentials.** Bump `secrets_version` in `terraform.tfvars`, run `terraform apply`, then `aws ecs update-service --force-new-deployment ...`.
+**Rotate credentials.** Bump `secrets_version` in `terraform.tfvars`, run `terraform apply`, then `aws ecs update-service --cluster inventory-prod --service inventory-prod --force-new-deployment --region us-east-1`.
 
-**Get the API key.** `aws secretsmanager get-secret-value --secret-id inventory-prod/app`
+**Get the API key.** `aws secretsmanager get-secret-value --secret-id inventory-prod/app --query SecretString --output text --region us-east-1`
+
+> AWS CLI commands need the region Terraform deployed to (`aws_region` in `terraform.tfvars`). Pass `--region` or `export AWS_REGION=...`; otherwise the CLI uses its own default and reports resources as not found.
 
 > The credentials on the `before` branch are left in git history on purpose, for the comparison. In a real rescue they are treated as compromised and rotated on day one. Deleting them from the code is not enough.
 
