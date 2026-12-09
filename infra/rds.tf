@@ -12,10 +12,8 @@ resource "aws_db_parameter_group" "this" {
   name   = local.name
   family = "postgres16"
 
-  parameter {
-    name  = "rds.force_ssl"
-    value = "1"
-  }
+  # rds.force_ssl is not set here: it already defaults to 1 (TLS required) on
+  # PostgreSQL 15+, and setting it explicitly causes a permanent plan diff.
 
   parameter {
     name  = "log_min_duration_statement"

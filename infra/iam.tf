@@ -55,6 +55,8 @@ data "aws_iam_openid_connect_provider" "github" {
 }
 
 locals {
+  github_owner    = split("/", var.github_repository)[0]
+  github_repo     = split("/", var.github_repository)[1]
   github_oidc_arn = var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : data.aws_iam_openid_connect_provider.github[0].arn
 }
 
@@ -72,10 +74,18 @@ data "aws_iam_policy_document" "github_assume" {
     }
     # Only the deploy job (GitHub environment "production") can assume this role;
     # pull requests and forks cannot.
+    #
+    # GitHub sends the subject in one of two formats:
+    #   repo:owner/repo:environment:production                         (classic)
+    #   repo:owner@<owner-id>/repo@<repo-id>:environment:production    (immutable IDs)
+    # Owner and repo names cannot contain "@" or "/", so the wildcards only match the IDs.
     condition {
-      test     = "StringEquals"
+      test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:environment:production"]
+      values = [
+        "repo:${local.github_owner}/${local.github_repo}:environment:production",
+        "repo:${local.github_owner}@*/${local.github_repo}@*:environment:production",
+      ]
     }
   }
 }
