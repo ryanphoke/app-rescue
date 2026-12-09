@@ -16,7 +16,7 @@ A before/after case study of a small Flask inventory app. I inherited it "half w
 |---|---|---|
 | **Deploy time** | ~30 min, manual: `scp` from a laptop, `pip install` on the server, `pkill gunicorn`, hope. Site is down during the restart. | **0 manual steps.** Merge a PR, and GitHub Actions tests, builds, pushes and rolls out with zero downtime (~5 min, unattended) |
 | **Setup steps (new developer)** | 6 steps + install Postgres + SSH tunnel to prod with a shared `.pem`; `psycopg2` often fails to build | **1 step:** `docker compose up` (18 s from cold with images cached, measured) |
-| **Test coverage** | 0% (no tests) | **100%** line + branch, 34 tests; CI fails a PR below 90% |
+| **Test coverage** | 0% (no tests) | **100%** line + branch, 49 tests (incl. a repo-wide secret scan); CI fails a PR below 90% |
 | **Secrets exposure** | **5 secrets in 7 places** in git: DB password (×2), Flask key, admin key (×2, one in the HTML), AWS access key pair, plus prod IP and key-file name | **0** in code, image, task definition or Terraform state. Stored in Secrets Manager and injected at runtime; GitHub deploys via OIDC (no stored AWS keys) |
 | Rollback | Re-run `deploy.sh` from an old checkout | Automatic: ECS circuit breaker rolls back a deploy whose tasks fail health checks |
 | Logs | `print()`; gunicorn output sent to `/dev/null` | JSON lines with request IDs in CloudWatch Logs, queryable with Logs Insights |
@@ -44,8 +44,8 @@ The full audit, 14 problems ranked by severity with the fix for each, is in **[d
 ![docker compose up starting app and Postgres](docs/images/04-docker-compose-up.png)
 *Setup is one command: `docker compose up`.*
 
-![pytest output: 34 passed, 100% coverage](docs/images/05-pytest-coverage.png)
-*34 tests, 100% line and branch coverage.*
+![pytest output: all tests passed, 100% coverage](docs/images/05-pytest-coverage.png)
+*100% line and branch coverage, run locally.*
 
 ### CI/CD
 
@@ -55,7 +55,7 @@ The full audit, 14 problems ranked by severity with the fix for each, is in **[d
 ![Pull request with all checks passed](docs/images/07-pr-checks.png)
 *Every pull request runs lint, tests, a Docker smoke test and Terraform validation.*
 
-![pytest step in GitHub Actions: 34 passed, 100% coverage, 90% gate reached](docs/images/08-coverage-summary.png)
+![pytest step in GitHub Actions: all tests passed, 100% coverage, 90% gate reached](docs/images/08-coverage-summary.png)
 *The same suite in CI on every run; coverage below 90% fails the build.*
 
 ### AWS infrastructure (Terraform)
@@ -96,7 +96,7 @@ The full audit, 14 problems ranked by severity with the fix for each, is in **[d
 
 1. **Restructure, secrets to env, fix SQL injection**: app factory, SQLAlchemy ORM, validation, fail-fast config, JSON logging, `/healthz`. `backup.sh` (static AWS keys) and `deploy.sh` (SSH) are deleted.
 2. **Dockerize**: slim non-root image, gunicorn, container healthcheck, `docker compose up` with Postgres.
-3. **Tests**: pytest + coverage gate, ruff. Includes a regression test that fails if any of the old credentials reappear in the source.
+3. **Tests**: pytest + coverage gate, ruff. Includes a repo-wide secret scan (AWS keys, private keys, hard-coded passwords) that fails the build if a credential is ever committed again.
 4. **CI/CD**: [`ci.yml`](.github/workflows/ci.yml) runs on every PR (lint, tests, Docker smoke test against real Postgres, `terraform validate`). [`deploy.yml`](.github/workflows/deploy.yml) runs on merge to `main`: re-test, build, push to ECR, ECS rolling deploy, then a post-deploy smoke test that checks the new version is live.
 5. **Terraform**: [`infra/`](infra) defines the whole AWS stack.
 6. **Monitoring**: alarms, a log-based error metric, and a dashboard.
