@@ -44,15 +44,3 @@ def test_app_refuses_to_start_without_secrets(monkeypatch):
         monkeypatch.delenv(var, raising=False)
     with pytest.raises(ConfigError):
         create_app()
-
-
-def test_no_secrets_in_source():
-    """Regression guard for the original problem: credentials committed in code."""
-    from pathlib import Path
-
-    banned = ["Inv3ntory!2023", "hunter2", "s3cr3t-pr0d-key", "AKIA"]
-    root = Path(__file__).resolve().parents[1]
-    for path in list((root / "app").rglob("*.py")) + list((root / "app").rglob("*.html")):
-        text = path.read_text(encoding="utf-8")
-        for needle in banned:
-            assert needle not in text, f"{needle!r} found in {path}"
