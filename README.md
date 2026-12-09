@@ -73,8 +73,8 @@ The full audit, 14 problems ranked by severity with the fix for each, is in **[d
 ![Secrets Manager secret list](docs/images/13-secrets-manager.png)
 *Generated credentials live in Secrets Manager, not in code or Terraform state.*
 
-![RDS configuration: encrypted, not public, 7-day backups](docs/images/14-rds-config.png)
-*Encrypted, private Postgres with automated backups (replacing `backup.sh`).*
+![RDS configuration: storage encrypted, automated backups enabled for 7 days, automated snapshot available](docs/images/14-rds-config.png)
+*Encrypted Postgres with automated daily backups and 7-day retention, replacing `backup.sh` and its hard-coded AWS keys.*
 
 ### Monitoring
 
