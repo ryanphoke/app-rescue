@@ -87,8 +87,8 @@ The full audit, 14 problems ranked by severity with the fix for each, is in **[d
 ![Alarm notification email](docs/images/17-alarm-email.png)
 *Alerts reach a person by email via SNS.*
 
-![CloudWatch Logs Insights query over JSON logs](docs/images/18-logs-insights.png)
-*Structured logs: every field queryable, every request traceable by ID.*
+![CloudWatch Logs Insights: requests, average and p95 latency per endpoint and status](docs/images/18-logs-insights.png)
+*Every request is a queryable JSON event, so per-endpoint latency, and even bots probing for vulnerabilities, take one query to see.*
 
 ## The story, commit by commit
 
