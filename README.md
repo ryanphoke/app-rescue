@@ -97,9 +97,10 @@ The full audit, 14 problems ranked by severity with the fix for each, is in **[d
 1. **Restructure, secrets to env, fix SQL injection**: app factory, SQLAlchemy ORM, validation, fail-fast config, JSON logging, `/healthz`. `backup.sh` (static AWS keys) and `deploy.sh` (SSH) are deleted.
 2. **Dockerize**: slim non-root image, gunicorn, container healthcheck, `docker compose up` with Postgres.
 3. **Tests**: pytest + coverage gate, ruff. Includes a repo-wide secret scan (AWS keys, private keys, hard-coded passwords) that fails the build if a credential is ever committed again.
-4. **CI/CD**: [`ci.yml`](.github/workflows/ci.yml) runs on every PR (lint, tests, Docker smoke test against real Postgres, `terraform validate`). [`deploy.yml`](.github/workflows/deploy.yml) runs on merge to `main`: re-test, build, push to ECR, ECS rolling deploy, then a post-deploy smoke test that checks the new version is live.
+4. **CI/CD**: [`ci.yml`](.github/workflows/ci.yml) runs on every PR (lint, tests, a `pip-audit` scan for dependencies with known vulnerabilities, Docker smoke test against real Postgres, `terraform validate`). [`deploy.yml`](.github/workflows/deploy.yml) runs on merge to `main`: re-test, build, push to ECR, ECS rolling deploy, then a post-deploy smoke test that checks the new version is live.
 5. **Terraform**: [`infra/`](infra) defines the whole AWS stack.
 6. **Monitoring**: alarms, a log-based error metric, and a dashboard.
+7. **Rules for AI coding tools**: [`AGENTS.md`](AGENTS.md) (read by Cursor, Copilot and Codex; `CLAUDE.md` points Claude Code to it) lists what must never come back: secrets in code, SQL built from strings, debug mode, hand deploys. It keeps an AI assistant from undoing the fixes above.
 
 ## Architecture
 

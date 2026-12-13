@@ -36,6 +36,18 @@ jobs:
           print(f"### Test coverage: {rate:.1f}%")
           PY
 
+  audit:
+    name: Dependency vulnerability scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit
+      - name: pip-audit (fails if a pinned dependency has a known vulnerability)
+        run: pip-audit -r requirements.txt
+
   container:
     name: Docker build & smoke test
     runs-on: ubuntu-latest
